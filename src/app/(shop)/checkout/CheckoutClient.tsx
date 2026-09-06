@@ -8,9 +8,9 @@ import type { Address } from "@/components/types";
 import {
   createOrder,
   createRazorpayOrder,
-  getAccessToken,
   verifyRazorpayPayment,
 } from "@/lib/api";
+import { getAccessToken } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { loadRazorpayScript } from "@/lib/razorpay";
 
@@ -157,7 +157,7 @@ function CheckoutFlow() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setHasToken(Boolean(getAccessToken()));
+    getAccessToken().then((token) => setHasToken(Boolean(token)));
     try {
       const raw = window.sessionStorage.getItem(ADDRESS_STORAGE_KEY);
       if (raw) setAddress({ ...EMPTY_ADDRESS, ...(JSON.parse(raw) as Partial<AddressForm>) });

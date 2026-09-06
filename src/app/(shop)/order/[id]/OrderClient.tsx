@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Button, PriceTag } from "@/components";
 import type { Order } from "@/components/types";
-import { getAccessToken, getOrderById } from "@/lib/api";
+import { getOrderById } from "@/lib/api";
+import { getAccessToken } from "@/lib/auth";
 
 export default function OrderClient({ orderId }: { orderId: string }) {
   const [order, setOrder] = useState<Order | null>(null);
@@ -15,7 +16,7 @@ export default function OrderClient({ orderId }: { orderId: string }) {
     let cancelled = false;
     const load = async () => {
       try {
-        if (!getAccessToken()) {
+        if (!(await getAccessToken())) {
           setErrorMessage("Please sign in to view this order.");
           setState("error");
           return;

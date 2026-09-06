@@ -2,140 +2,155 @@
 
 ## Overview
 
-AARANYA is a Next.js 15 storefront backed by a serverless AWS API, built for a Jaipur-based jewellery house (est. 1908 in-fiction). The homepage was designed by the client and ported verbatim; every other page and the entire backend were built in-session: a 10-function Lambda backend on an HTTP API Gateway, a 9-table DynamoDB catalog with real seeded product data, Cognito auth, an S3 + CloudFront media pipeline, and a Razorpay test-mode checkout.
+AARANYA is a Next.js 15 storefront for a Jaipur jewellery house, running on **Vercel**
+with **Supabase** for the database, authentication, and product image storage. The
+homepage was designed by the client and is ported verbatim; everything else, including
+the admin panel, is built here.
+
+The shop owner manages the catalog from `/admin`: adding pieces, uploading photographs
+from a phone, writing descriptions, setting prices and stock, and following orders.
 
 ## Tech stack
 
-- Frontend: Next.js 15 (App Router, React Server Components), React 19, TypeScript, Tailwind CSS 3.4
-- Fonts: Playfair Display + Inter via `next/font`
-- Backend: AWS Lambda (Node.js 20) + API Gateway v2 (HTTP API) + DynamoDB (on-demand) + Cognito + S3 + CloudFront + Secrets Manager, all in `ap-south-1`
-- Payments: Razorpay (test mode)
+- **Frontend** Next.js 15 (App Router, React Server Components), React 19, TypeScript, Tailwind CSS 3.4
+- **Fonts** Playfair Display + Inter via `next/font`
+- **Backend** Next.js route handlers and Server Actions, deployed as Vercel Functions
+- **Database** Supabase Postgres with row level security on every table
+- **Auth** Supabase Auth (email and password)
+- **Images** Supabase Storage, public `product-images` bucket
+- **Payments** Razorpay (test mode)
+- **Icons** Phosphor
+
+There is no AWS in the running system. If your account still holds the old Lambda and
+DynamoDB stack, see [AWS-DECOMMISSION.md](AWS-DECOMMISSION.md).
 
 ## Quickstart
 
 ```bash
-git clone https://github.com/yash-7575/jewellery-e-commerce
-cd jewellery-e-commerce
-cp .env.example .env    # fill in the values (see below)
 npm install
-npm run dev             # http://localhost:3000
+cp .env.example .env   # fill in the values below
+npm run dev            # http://localhost:3000
 ```
 
-The production build is exercised with `npm run build`, which must exit 0.
+`npm run build` must exit 0; it is the only build gate in the project.
 
 ## Environment variables
 
-Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
+| Variable | Where it comes from | Exposed to the browser |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | yes |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same page, the publishable key | yes |
+| `SUPABASE_SERVICE_ROLE_KEY` | same page, the `service_role` key | **no** |
+| `RAZORPAY_KEY_ID` | Razorpay dashboard | no |
+| `RAZORPAY_KEY_SECRET` | Razorpay dashboard | no |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | same key id, handed to the checkout SDK | yes |
+| `NEXT_PUBLIC_API_BASE_URL` | always `/api` | yes |
 
-**Server-side** (only read by Node, never exposed to the browser):
+`SUPABASE_SERVICE_ROLE_KEY` is used in exactly one place: settling an order after its
+Razorpay signature has been verified server-side. Everything else runs through row level
+security as the signed-in user.
 
-| Variable | Purpose |
+## The admin panel
+
+`/admin` is the atelier desk. It is mobile-first: a bottom tab bar on phones, a rail on
+desktop, product cards on small screens and a table on large ones.
+
+| Route | What it does |
 |---|---|
-| `RAZORPAY_KEY_ID` | Razorpay publishable key. Client-visible in test mode, so it is not a secret. |
-| `RAZORPAY_KEY_SECRET` | Razorpay secret key. Used only to verify payment signatures server-side. |
-| `AWS_REGION` | AWS region (expect `ap-south-1`). |
+| `/admin/login` | Email and password sign in |
+| `/admin` | Counts, recent orders, pieces running low on stock |
+| `/admin/products` | Search and filter the collection |
+| `/admin/products/new` | Add a piece |
+| `/admin/products/[id]` | Edit photographs, copy, price, stock, visibility |
+| `/admin/orders` | Every order, with address and a fulfilment status |
+| `/admin/messages` | Contact form enquiries |
 
-**Client-side** (`NEXT_PUBLIC_*`, safe to expose to the browser):
+Photographs upload straight from the browser to Supabase Storage. The first image is the
+cover; use the arrows to reorder and the text box under each to write alt text. Saving a
+piece revalidates the storefront, so changes appear immediately.
 
-| Variable | Purpose |
-|---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | Base URL of the deployed API, e.g. `https://52e8sjfcp0.execute-api.ap-south-1.amazonaws.com/prod`. Every fetch in `src/lib/api.ts` is built off this. When unset, the API client falls back to hardcoded mock data so pages still render locally. |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Razorpay key id handed to the Checkout SDK in the browser. |
-| `NEXT_PUBLIC_COGNITO_USER_POOL_ID` | Cognito user pool id, e.g. `ap-south-1_RycmYFmKc`. |
-| `NEXT_PUBLIC_COGNITO_CLIENT_ID` | Cognito app client id for the public `aaranya-web` client. |
-| `NEXT_PUBLIC_COGNITO_DOMAIN` | Cognito hosted-UI domain used for hosted sign-in/sign-out flows. |
-| `NEXT_PUBLIC_CLOUDFRONT_DOMAIN` | CloudFront CDN domain for product/category imagery, e.g. `d2wpw6wxp38zdc.cloudfront.net`. |
+### Giving someone admin access
 
-## Project layout
+Access is a `role` column on `public.profiles`. There are two ways in.
 
-```
-jewellery-e-commerce/
-├── .env.example                  # committed env template
-├── next.config.mjs               # image hosts: unsplash + cdn.aaranya.in
-├── tailwind.config.ts            # cream/forest palette, Playfair + Inter
-├── index.html.reference          # original homepage, kept for diffing
-├── DESIGN_SYSTEM.md              # tokens + component primitives
-├── ARCHITECTURE.md               # DynamoDB model + AWS diagram
-├── API_CONTRACT.md               # every REST endpoint
-├── INFRA.md                      # real AWS ARNs + teardown
-├── HANDOFF.md                    # remote-resume notes
-├── public/images/                # hero + Instagram-grid JPGs
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx            # Playfair/Inter font wiring
-│   │   ├── page.tsx              # homepage (client-designed, untouched)
-│   │   ├── error.tsx             # root error boundary
-│   │   ├── not-found.tsx         # global 404
-│   │   ├── (shop)/               # shop, product, cart, checkout, wishlist
-│   │   ├── (auth)/               # login, signup, password flows
-│   │   ├── (account)/            # account + orders + addresses + profile
-│   │   └── (marketing)/          # about, contact, faq, shipping, care
-│   ├── components/               # 14 shared primitives (Button, EmptyState, ...)
-│   └── lib/                      # api.ts, auth.ts, cart.ts, razorpay.ts
-└── backend/
-    ├── src/handlers/             # 10 Lambda handlers
-    ├── src/lib/                  # dynamo, http, auth, razorpay, validate
-    └── scripts/                  # build.sh, deploy.sh, provision-routes.sh, seed.mjs
+**Allowlist, before they sign up.** Add the email, then have them register at `/signup`
+and confirm the email. They become an admin automatically.
+
+```sql
+insert into public.admin_allowlist (email, note)
+values ('owner@aaranya.in', 'Shop owner');
 ```
 
-## AWS architecture
+**Promote an account that already exists.**
 
-A Next.js storefront talks over HTTPS to HTTP API `aaranya-api` (`52e8sjfcp0`), which routes 32 REST routes (`/prod/v1/*`) to 10 Node.js 20 Lambdas backed by 9 on-demand DynamoDB tables. Cognito user pool `ap-south-1_RycmYFmKc` handles identity and its JWT authorizer protects customer routes. Product media lives in a private S3 bucket served exclusively through CloudFront (`d2wpw6wxp38zdc.cloudfront.net`) via Origin Access Control. Razorpay keys are fetched from AWS Secrets Manager at Lambda cold start — never from environment variables. Lambdas run outside a VPC, so there is no NAT gateway, ALB, or RDS anywhere. See `ARCHITECTURE.md` for the data model and `INFRA.md` for every ARN and teardown order.
+```sql
+update public.profiles set role = 'admin' where email = 'owner@aaranya.in';
+```
 
-## Backend deployment
+Run either in the Supabase dashboard under SQL Editor. To create the account without the
+signup page, use Authentication → Users → Add user and set a password there.
+
+Removing access is the reverse: `update public.profiles set role = 'customer' where email = '...'`.
+
+## Database
+
+Migrations live in [`supabase/migrations`](supabase/migrations) and are already applied to
+the project. Tables: `profiles`, `admin_allowlist`, `categories`, `products`, `orders`,
+`order_items`, `addresses`, `wishlist_items`, `contact_messages`.
+
+Row level security is on for all of them:
+
+- The catalog is world-readable while `is_active` is true, writable only by admins.
+- Customers read and write only their own orders, addresses, and wishlist.
+- Order status is admin-only, so nobody can mark their own order paid or shipped.
+- Anyone can post a contact message, only admins can read them.
+- Payment settlement is the one path that bypasses RLS, and only after the Razorpay
+  HMAC signature has been checked in `src/app/api/v1/payments/verify/route.ts`.
+
+## Deploying to Vercel
 
 ```bash
-cd backend
-npm install
-bash scripts/build.sh    # esbuild + zip each handler
-bash scripts/deploy.sh   # update existing Lambdas
+vercel login
+vercel link
+vercel env add NEXT_PUBLIC_SUPABASE_URL production
+vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY production
+vercel env add SUPABASE_SERVICE_ROLE_KEY production
+vercel env add RAZORPAY_KEY_ID production
+vercel env add RAZORPAY_KEY_SECRET production
+vercel env add NEXT_PUBLIC_RAZORPAY_KEY_ID production
+vercel env add NEXT_PUBLIC_API_BASE_URL production   # value: /api
+vercel deploy --prod
 ```
 
-Run `scripts/provision-routes.sh` exactly once per account — it creates the API Gateway routes and the Cognito authorizer. Running it again will fail on already-existing routes.
-
-## Seeding
-
-```bash
-node backend/scripts/seed.mjs   # 20 products + 6 categories
-```
+After the first deploy, set the Supabase redirect URLs so confirmation and password reset
+emails point at the live site: Supabase → Authentication → URL Configuration → Site URL
+`https://your-domain`, plus `https://your-domain/auth/callback` and
+`https://your-domain/reset-password` under Redirect URLs.
 
 ## Razorpay
 
-Currently in **TEST mode**. To switch to live keys, replace the values in AWS Secrets Manager:
+Currently in **test mode**. To go live, replace `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
+and `NEXT_PUBLIC_RAZORPAY_KEY_ID` with live keys in the Vercel project settings and
+redeploy. Amounts are stored in whole rupees and converted to paise only when talking to
+Razorpay.
 
-```bash
-aws secretsmanager update-secret --secret-id aaranya/razorpay \
-  --secret-string '{"RAZORPAY_KEY_ID":"rzp_live_...","RAZORPAY_KEY_SECRET":"..."}'
-```
+## Storefront pages
 
-Also update `NEXT_PUBLIC_RAZORPAY_KEY_ID` in your production `.env` / Vercel environment so the checkout SDK uses the live publishable key.
-
-## Pages
-
-- `/` — Homepage
-- `/shop` — Product listing with filters
-- `/shop/[cat]` — Category listing
-- `/product/[slug]` — PDP with gallery, variants, add-to-bag
-- `/search` — Search with autocomplete
-- `/cart` — Cart
-- `/checkout` — 3-step checkout with Razorpay
-- `/order/[id]` — Order confirmation
-- `/wishlist` — Wishlist (auth)
-- `/login` `/signup` `/forgot-password` `/reset-password` — Auth flows
-- `/account` (+ `/orders` `/addresses` `/profile`) — Account dashboard (auth)
-- `/about` `/contact` `/faq` `/shipping-returns` `/care-guide` — Static pages
-
-## Docs
-
-- `DESIGN_SYSTEM.md` — design tokens + component primitives
-- `ARCHITECTURE.md` — DynamoDB model + AWS system diagram
-- `API_CONTRACT.md` — every endpoint, payload, and error code
-- `INFRA.md` — real AWS ARNs, env vars, teardown order
-- `HANDOFF.md` — remote-resume notes and agent dispatch conventions
+`/` `/shop` `/shop/[category]` `/product/[slug]` `/search` `/cart` `/checkout`
+`/order/[id]` `/wishlist` `/login` `/signup` `/forgot-password` `/reset-password`
+`/account` (+ `/orders` `/addresses` `/profile`) `/about` `/contact` `/faq`
+`/shipping-returns` `/care-guide`
 
 ## Cost
 
-Everything sits inside the AWS free tier except AWS Secrets Manager (~$0.40/mo for the `aaranya/razorpay` secret). There is no NAT gateway, ALB, or RDS — Lambdas, API Gateway, DynamoDB on-demand, S3, and CloudFront all fit comfortably within the always-free allowances at boutique volume.
+Supabase free tier and Vercel Hobby cover this at boutique volume. The free Supabase
+project pauses after a week without traffic; a live storefront keeps it awake.
+
+## Docs
+
+- [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) — brand tokens and component patterns
+- [AWS-DECOMMISSION.md](AWS-DECOMMISSION.md) — shutting down the previous backend
+- [CLAUDE.md](CLAUDE.md) — architecture notes for future work
 
 ## License
 

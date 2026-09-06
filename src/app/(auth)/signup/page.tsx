@@ -45,7 +45,11 @@ export default function SignUpPage() {
     if (Object.keys(next).length > 0) return;
     setSubmitting(true);
     try {
-      await signUp({ email, password, name });
+      const result = await signUp({ email, password, name });
+      if (result.userConfirmed) {
+        router.push("/account");
+        return;
+      }
       setStep("verify");
     } catch (error) {
       setErrors({ form: formatAuthError(error) });
@@ -91,8 +95,8 @@ export default function SignUpPage() {
           Check your <span className="font-serif-i">inbox</span>
         </h1>
         <p className="mt-3 font-sans text-sm leading-relaxed text-muted">
-          We&apos;ve sent a confirmation code to <span className="text-ink">{email}</span>.
-          Enter it below to complete sign up.
+          We&apos;ve sent a confirmation link to <span className="text-ink">{email}</span>.
+          Open it to finish signing up. If the email carries a code instead, enter it below.
         </p>
 
         {errors.form && (
@@ -102,7 +106,7 @@ export default function SignUpPage() {
         )}
         {resent && (
           <p className="mt-6 border border-forest/30 bg-cream p-4 font-sans text-sm text-forest">
-            A fresh code is on its way to {email}.
+            A fresh confirmation email is on its way to {email}.
           </p>
         )}
 
@@ -128,7 +132,7 @@ export default function SignUpPage() {
         </form>
 
         <p className="mt-6 font-sans text-sm text-muted">
-          Didn&apos;t get a code?{" "}
+          Didn&apos;t get the email?{" "}
           <button
             type="button"
             onClick={resend}

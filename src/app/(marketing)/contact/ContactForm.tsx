@@ -4,8 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "@/components";
 
-const CONTACT_ENDPOINT =
-  "https://52e8sjfcp0.execute-api.ap-south-1.amazonaws.com/prod/v1/contact";
+const CONTACT_ENDPOINT = "/api/v1/contact";
 
 interface ContactPayload {
   name: string;
