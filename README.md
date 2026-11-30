@@ -1,9 +1,20 @@
-# AARANYA — Fine Jewellery Commerce (Medusa v2 + Next.js 15)
+# SanShubh Alankar — One Gram Gold & Premium Imitation Jewellery
 
-AARANYA is a luxury fine jewellery storefront and commerce backend built as a two-app monorepo:
+> **Beauty That Sparkles, Elegance That Lasts** · Pune, Maharashtra, India · [@sanshubh_alankar](https://instagram.com/sanshubh_alankar)
 
-- **`backend/`** — [Medusa v2](https://medusajs.com) commerce server + built-in **Medusa Admin Dashboard** (`/app`), custom **Razorpay** payment provider, **Contact Inquiries** and **Wishlist** modules, and Admin UI extensions for jewellery metadata.
-- **`storefront/`** — **Next.js 15 (App Router)** storefront preserving AARANYA's editorial cream-and-forest design system (`storefront/DESIGN_SYSTEM.md`), connected to Medusa via `@medusajs/js-sdk`.
+Full-stack e-commerce platform for **SanShubh Alankar** (Bridal, Antique & Daily Wear One Gram Gold & Premium Imitation Jewellery, ₹399–₹2,499), built as a **Medusa v2 + Next.js 15** monorepo backed by **Supabase PostgreSQL** and **Razorpay**.
+
+- 📐 **System & Data Flow Diagrams:** [architecture.md](./architecture.md)
+- 📊 **Project & Engineering Report:** [report.md](./report.md)
+
+---
+
+## Tech Stack
+
+- **Backend (`backend/`)**: [Medusa v2](https://medusajs.com) commerce server + built-in **Medusa Admin Dashboard** (`/app`), custom **Razorpay** Payment Provider (`pp_razorpay_razorpay`), custom **Contact Inquiries** and **Wishlist** modules, and Admin UI extensions.
+- **Storefront (`storefront/`)**: **Next.js 15 (App Router, React 19)** with Tailwind CSS, Playfair Display + Inter editorial design system, connected to Medusa via `@medusajs/js-sdk` and `/api/v1/*` BFF routes.
+- **Database**: **Supabase PostgreSQL** (via Supavisor Session Pooler) or optional local PostgreSQL via `docker-compose.yml`.
+- **Payments**: **Razorpay** (UPI, Cards, NetBanking in INR with server-side HMAC-SHA256 verification).
 
 ---
 
@@ -16,21 +27,24 @@ AARANYA is a luxury fine jewellery storefront and commerce backend built as a tw
 │   ├── src/
 │   │   ├── admin/
 │   │   │   ├── routes/contact/  # Admin "Contact Inquiries" page
-│   │   │   └── widgets/         # Product "Jewellery Specifications" widget
+│   │   │   └── widgets/         # Product "SanShubh Alankar Jewellery Specifications" widget
 │   │   ├── api/                 # Custom /store/* & /admin/* routes
 │   │   ├── modules/
 │   │   │   ├── razorpay/        # Custom Razorpay Payment Provider (INR)
-│   │   │   ├── contact/         # ContactMessage DML module
-│   │   │   └── wishlist/        # WishlistItem DML module
-│   │   └── scripts/seed.ts      # India/INR region, Jaipur Atelier & catalog seed
+│   │   │   ├── contact/         # ContactMessage DML module + migrations
+│   │   │   └── wishlist/        # WishlistItem DML module + migrations
+│   │   └── scripts/seed.ts      # India/INR region, Pune Atelier & 14-piece catalog seed
 │   └── .env.example
-├── storefront/                  # AARANYA Next.js 15 storefront (:3000)
+├── storefront/                  # SanShubh Alankar Next.js 15 storefront (:3000)
+│   ├── public/images/           # Editorial & catalog jewellery photography
 │   ├── src/
 │   │   ├── app/                 # Pages & /api/v1/* Medusa-backed BFF routes
 │   │   ├── components/          # Storefront UI components
-│   │   └── lib/                 # medusa.ts, api.ts, auth.ts, cart.ts, razorpay.ts
+│   │   └── lib/                 # medusa.ts, api.ts, auth.ts, cart.ts, wishlist.ts, razorpay.ts
 │   ├── DESIGN_SYSTEM.md
 │   └── .env.example
+├── architecture.md              # Full architecture, user flows, DB schema & API docs
+├── report.md                    # Executive & engineering project report
 ├── docker-compose.yml           # Optional local PostgreSQL 16 for development
 └── package.json                 # Root orchestration scripts
 ```
@@ -45,20 +59,17 @@ AARANYA is a luxury fine jewellery storefront and commerce backend built as a tw
 npm run install:all
 ```
 
-### 2. Configure PostgreSQL & Environment Variables
+> `backend/` (React 18 for Medusa Admin) and `storefront/` (React 19 for Next.js 15) intentionally install isolated `node_modules` via `npm --prefix`.
 
-Copy the example env files:
+### 2. Configure Environment Variables
 
 ```bash
 cp backend/.env.example backend/.env
 cp storefront/.env.example storefront/.env.local
 ```
 
-Set `DATABASE_URL` in `backend/.env`:
-- **Supabase PostgreSQL**: paste your Supabase Postgres connection string and set `DATABASE_SSL=true`.
-- **Or Local Docker PostgreSQL**: run `docker compose up -d` and keep the default `postgres://postgres:postgres@localhost:5432/aaranya_medusa`.
-
-Add your Razorpay test/live keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` in `backend/.env`, and `NEXT_PUBLIC_RAZORPAY_KEY_ID` in `storefront/.env.local`).
+- **Database (`backend/.env`)**: Set `DATABASE_URL` to your Supabase PostgreSQL Session Pooler URI (with `DATABASE_SSL=true`), or start local Postgres via `docker compose up -d`.
+- **Razorpay**: Set `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET` in `backend/.env`, and `NEXT_PUBLIC_RAZORPAY_KEY_ID` in `storefront/.env.local`.
 
 ### 3. Migrate & Seed Database
 
@@ -69,26 +80,28 @@ npm run seed
 
 Copy the `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` printed by `npm run seed` into `storefront/.env.local`.
 
-Create your first Medusa Admin user:
+### 4. Create a Medusa Admin User
 
 ```bash
-npx --prefix backend medusa user -e admin@aaranya.in -p your-strong-password
+cd backend && npx medusa user -e admin@sanshubhalankar.in -p <your-password>
 ```
 
-### 4. Run Locally
+### 5. Run Locally
 
-In two terminals:
+In two terminals from the repo root:
 
 ```bash
-npm run dev:backend      # Medusa API (:9000) & Admin Dashboard (:9000/app)
-npm run dev:storefront   # AARANYA Storefront (:3000)
+npm run dev:backend      # Medusa API (:9000) & Admin Dashboard (http://localhost:9000/app)
+npm run dev:storefront   # SanShubh Alankar Storefront (http://localhost:3000)
 ```
 
 ---
 
-## Verification & Build Commands
+## Useful Commands
 
 ```bash
-npm run typecheck        # TypeScript check for both backend and storefront
-npm run build            # Production build for Medusa backend + Admin + Next.js storefront
+npm run typecheck        # TypeScript check across backend & storefront
+npm run build            # Full production build (Medusa + Admin + Next.js)
+npm run db:migrate       # Run Medusa core & custom module migrations
+npm run seed             # Idempotently seed/update Pune studio, categories & 14 products
 ```
