@@ -73,7 +73,7 @@ export default function ProfilePage() {
         body: JSON.stringify({ name: name.trim(), phone: phone.trim() }),
       });
       if (!response.ok) {
-        throw new Error(`AARANYA API /v1/me responded ${response.status}`);
+        throw new Error(`SanShubh Alankar API /v1/me responded ${response.status}`);
       }
       setMessage("Your details have been updated.");
     } catch (error) {
@@ -138,7 +138,7 @@ export default function ProfilePage() {
               className={`mt-2 ${INPUT_CLASSES} cursor-not-allowed opacity-70`}
             />
             <p className="mt-1 font-sans text-[11px] text-muted">
-              Managed by AARANYA sign-in — to change it, reset via email.
+              Managed by SanShubh Alankar sign-in — to change it, reset via email.
             </p>
           </label>
 

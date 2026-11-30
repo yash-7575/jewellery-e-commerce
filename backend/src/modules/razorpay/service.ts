@@ -89,7 +89,7 @@ class RazorpayPaymentProviderService extends AbstractPaymentProvider<RazorpayOpt
     const order = await client.orders.create({
       amount: amountInPaise,
       currency,
-      receipt: `aaranya_${Date.now()}`,
+      receipt: `sanshubh_${Date.now()}`,
       notes: {
         customer_id: context?.customer?.id ?? "",
       },

@@ -145,7 +145,7 @@ export async function fetchWithAuth(url: string, init?: RequestInit): Promise<Re
 export async function getJsonAuth<T>(path: string): Promise<T> {
   const response = await fetchWithAuth(`/api${path}`);
   if (!response.ok) {
-    throw new Error(`AARANYA API ${path} responded ${response.status}`);
+    throw new Error(`SanShubh Alankar API ${path} responded ${response.status}`);
   }
   return (await response.json()) as T;
 }

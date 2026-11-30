@@ -49,7 +49,7 @@ function LoginForm() {
 
   return (
     <div>
-      <p className="eyebrow">AARANYA · Maison Jaipur</p>
+      <p className="eyebrow">SanShubh Alankar · Pune</p>
       <h1 className="mt-3 font-serif text-3xl text-ink">
         Welcome <span className="font-serif-i">back</span>
       </h1>

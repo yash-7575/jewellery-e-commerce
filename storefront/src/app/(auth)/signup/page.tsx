@@ -148,7 +148,7 @@ export default function SignUpPage() {
 
   return (
     <div>
-      <p className="eyebrow">AARANYA · Maison Jaipur</p>
+      <p className="eyebrow">SanShubh Alankar · Pune</p>
       <h1 className="mt-3 font-serif text-3xl text-ink">
         Join the <span className="font-serif-i">atelier</span>
       </h1>

@@ -75,12 +75,12 @@ export default function OrderClient({ orderId }: { orderId: string }) {
   return (
     <div className="mx-auto max-w-[900px] px-6 py-16 md:px-8">
       <div className="text-center">
-        <p className="eyebrow">AARANYA · Maison Jaipur</p>
+        <p className="eyebrow">SanShubh Alankar · Pune</p>
         <h1 className="mt-4 font-serif text-4xl text-ink">
           Order confirmed <span aria-hidden>🎉</span>
         </h1>
         <p className="mx-auto mt-4 max-w-md font-sans text-sm leading-relaxed text-muted">
-          Thank you — every stone in your order will be set by hand in our Jaipur
+          Thank you — your jewellery order is being carefully packed at our Pune studio
           atelier before it is sent to you.
         </p>
         <p className="mt-4 font-sans text-xs uppercase tracking-widest text-muted">
@@ -139,7 +139,7 @@ export default function OrderClient({ orderId }: { orderId: string }) {
       )}
 
       <p className="mt-8 text-center font-sans text-xs text-muted">
-        Free insured shipping · Hand-set in Jaipur, delivered within India in 5–7 days
+        Pan-India shipping · Dispatched from Pune, delivered across India in 4–7 days
       </p>
 
       <div className="mt-10 text-center">

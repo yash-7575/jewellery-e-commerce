@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: {
-    template: "%s — AARANYA",
-    default: "AARANYA — Hand-set diamonds & 22K gold",
+    template: "%s — SanShubh Alankar",
+    default: "SanShubh Alankar — One Gram Gold & Premium Imitation Jewellery",
   },
 };
 
@@ -15,9 +15,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <header className="pt-10 text-center">
         <Link
           href="/"
-          className="font-serif text-2xl font-medium tracking-[0.35em] text-forest transition-opacity hover:opacity-70"
+          className="font-serif text-2xl font-medium tracking-[0.25em] text-forest transition-opacity hover:opacity-70"
         >
-          AARANYA
+          SANSHUBH ALANKAR
         </Link>
       </header>
 
@@ -28,7 +28,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </main>
 
       <footer className="pb-8 text-center font-sans text-xs text-muted">
-        Founded in Jaipur in 1908 — every stone set by hand.
+        Beauty That Sparkles, Elegance That Lasts — Pune, India.
       </footer>
     </div>
   );

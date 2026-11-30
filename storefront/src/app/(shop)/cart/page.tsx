@@ -3,8 +3,8 @@ import { Breadcrumbs } from "@/components";
 import CartClient from "./CartClient";
 
 export const metadata: Metadata = {
-  title: "Your Bag — AARANYA",
-  description: "Your selected pieces from the AARANYA atelier.",
+  title: "Your Bag — SanShubh Alankar",
+  description: "Your selected pieces from SanShubh Alankar, Pune.",
 };
 
 export default function CartPage() {

@@ -3,8 +3,8 @@ import { Breadcrumbs } from "@/components";
 import CheckoutClient from "./CheckoutClient";
 
 export const metadata: Metadata = {
-  title: "Checkout — AARANYA",
-  description: "Complete your order from the AARANYA atelier.",
+  title: "Checkout — SanShubh Alankar",
+  description: "Complete your order from SanShubh Alankar, Pune.",
 };
 
 export default function CheckoutPage() {

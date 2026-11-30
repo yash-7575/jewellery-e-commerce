@@ -305,7 +305,7 @@ export default function AddressesPage() {
               <input
                 type="text"
                 autoComplete="address-level2"
-                placeholder="Jaipur"
+                placeholder="Pune"
                 value={form.city}
                 onChange={(event) => update("city")(event.target.value)}
                 className={`mt-2 ${INPUT_CLASSES}`}

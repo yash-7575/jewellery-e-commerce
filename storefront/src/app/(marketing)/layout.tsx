@@ -4,8 +4,8 @@ import { SiteFooter, SiteHeader } from "@/components";
 
 export const metadata: Metadata = {
   title: {
-    template: "%s — AARANYA",
-    default: "AARANYA — Hand-set diamonds & 22K gold",
+    template: "%s — SanShubh Alankar",
+    default: "SanShubh Alankar — One Gram Gold & Premium Imitation Jewellery",
   },
 };
 

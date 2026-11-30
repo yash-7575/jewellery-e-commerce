@@ -3,8 +3,8 @@ import { Breadcrumbs } from "@/components";
 import WishlistClient from "./WishlistClient";
 
 export const metadata: Metadata = {
-  title: "Wishlist — AARANYA",
-  description: "The pieces you have loved from the AARANYA atelier.",
+  title: "Wishlist — SanShubh Alankar",
+  description: "The pieces you have loved from SanShubh Alankar, Pune.",
 };
 
 export default function WishlistPage() {

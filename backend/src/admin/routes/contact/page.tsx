@@ -62,7 +62,7 @@ const ContactInquiriesPage = () => {
         <div>
           <Heading level="h1">Contact Inquiries</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            Customer notes submitted via the AARANYA storefront contact page
+            Customer notes submitted via the SanShubh Alankar storefront contact page
           </Text>
         </div>
         <Button size="small" variant="secondary" onClick={loadMessages}>

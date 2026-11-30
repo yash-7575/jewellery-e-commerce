@@ -4,8 +4,8 @@ import { Breadcrumbs, ListSkeleton } from "@/components";
 import SearchClient from "./SearchClient";
 
 export const metadata: Metadata = {
-  title: "Search — AARANYA",
-  description: "Search the AARANYA collection — hand-set diamonds & 22K gold from Jaipur.",
+  title: "Search — SanShubh Alankar",
+  description: "Search the SanShubh Alankar collection — One Gram Gold & premium imitation jewellery from Pune.",
 };
 
 export default function SearchPage() {

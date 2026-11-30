@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import OrderClient from "./OrderClient";
 
 export const metadata: Metadata = {
-  title: "Order Confirmed — AARANYA",
-  description: "Your order from the AARANYA atelier has been confirmed.",
+  title: "Order Confirmed — SanShubh Alankar",
+  description: "Your order from SanShubh Alankar has been confirmed.",
 };
 
 export default async function OrderPage({
