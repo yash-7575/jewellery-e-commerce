@@ -5,8 +5,8 @@ services:
     region: singapore
     plan: free
     rootDir: backend
-    buildCommand: npm install && npm run build
-    startCommand: npm run start
+    buildCommand: npm install --include=dev && NODE_ENV=development npm run build && cd .medusa/server && npm install --omit=dev
+    startCommand: cd .medusa/server && npx medusa start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV

@@ -5,9 +5,9 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
+RUN NODE_ENV=development npm run build && cd .medusa/server && npm install --omit=dev
 
 ENV NODE_ENV=production
 EXPOSE 9000
 
-CMD ["npm", "run", "start"]
+CMD ["sh", "-c", "cd .medusa/server && npx medusa start"]
