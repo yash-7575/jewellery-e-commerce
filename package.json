@@ -1,38 +1,26 @@
 {
-  "name": "jewellery-e-commerce",
-  "version": "1.0.0",
-  "description": "",
+  "name": "aaranya-monorepo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AARANYA fine jewellery storefront (Next.js 15) + Medusa v2 commerce backend & Admin Dashboard",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "install:backend": "npm --prefix backend install",
+    "install:storefront": "npm --prefix storefront install",
+    "install:all": "npm run install:backend && npm run install:storefront",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:storefront": "npm --prefix storefront run dev",
+    "build:backend": "npm --prefix backend run build",
+    "build:storefront": "npm --prefix storefront run build",
+    "build": "npm run build:backend && npm run build:storefront",
+    "typecheck:backend": "npm --prefix backend run typecheck",
+    "typecheck:storefront": "npm --prefix storefront run typecheck",
+    "typecheck": "npm run typecheck:backend && npm run typecheck:storefront",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "seed": "npm --prefix backend run seed"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/yash-7575/jewellery-e-commerce.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/yash-7575/jewellery-e-commerce/issues"
-  },
-  "homepage": "https://github.com/yash-7575/jewellery-e-commerce#readme",
-  "dependencies": {
-    "@phosphor-icons/react": "^2.1.10",
-    "@supabase/ssr": "^0.12.6",
-    "@supabase/supabase-js": "^2.115.0",
-    "next": "^15.5.23",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
-  },
-  "devDependencies": {
-    "@types/node": "^26.2.0",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "autoprefixer": "^10.5.4",
-    "postcss": "^8.5.26",
-    "tailwindcss": "^3.4.19",
-    "typescript": "^5.6.3"
-  }
+  "license": "ISC"
 }

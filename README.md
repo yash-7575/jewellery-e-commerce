@@ -1,157 +1,94 @@
-# AARANYA — Fine Jewellery E-commerce
+# AARANYA — Fine Jewellery Commerce (Medusa v2 + Next.js 15)
 
-## Overview
+AARANYA is a luxury fine jewellery storefront and commerce backend built as a two-app monorepo:
 
-AARANYA is a Next.js 15 storefront for a Jaipur jewellery house, running on **Vercel**
-with **Supabase** for the database, authentication, and product image storage. The
-homepage was designed by the client and is ported verbatim; everything else, including
-the admin panel, is built here.
+- **`backend/`** — [Medusa v2](https://medusajs.com) commerce server + built-in **Medusa Admin Dashboard** (`/app`), custom **Razorpay** payment provider, **Contact Inquiries** and **Wishlist** modules, and Admin UI extensions for jewellery metadata.
+- **`storefront/`** — **Next.js 15 (App Router)** storefront preserving AARANYA's editorial cream-and-forest design system (`storefront/DESIGN_SYSTEM.md`), connected to Medusa via `@medusajs/js-sdk`.
 
-The shop owner manages the catalog from `/admin`: adding pieces, uploading photographs
-from a phone, writing descriptions, setting prices and stock, and following orders.
+---
 
-## Tech stack
+## Project Structure
 
-- **Frontend** Next.js 15 (App Router, React Server Components), React 19, TypeScript, Tailwind CSS 3.4
-- **Fonts** Playfair Display + Inter via `next/font`
-- **Backend** Next.js route handlers and Server Actions, deployed as Vercel Functions
-- **Database** Supabase Postgres with row level security on every table
-- **Auth** Supabase Auth (email and password)
-- **Images** Supabase Storage, public `product-images` bucket
-- **Payments** Razorpay (test mode)
-- **Icons** Phosphor
+```text
+.
+├── backend/                     # Medusa v2 server & Admin Dashboard (:9000)
+│   ├── medusa-config.ts
+│   ├── src/
+│   │   ├── admin/
+│   │   │   ├── routes/contact/  # Admin "Contact Inquiries" page
+│   │   │   └── widgets/         # Product "Jewellery Specifications" widget
+│   │   ├── api/                 # Custom /store/* & /admin/* routes
+│   │   ├── modules/
+│   │   │   ├── razorpay/        # Custom Razorpay Payment Provider (INR)
+│   │   │   ├── contact/         # ContactMessage DML module
+│   │   │   └── wishlist/        # WishlistItem DML module
+│   │   └── scripts/seed.ts      # India/INR region, Jaipur Atelier & catalog seed
+│   └── .env.example
+├── storefront/                  # AARANYA Next.js 15 storefront (:3000)
+│   ├── src/
+│   │   ├── app/                 # Pages & /api/v1/* Medusa-backed BFF routes
+│   │   ├── components/          # Storefront UI components
+│   │   └── lib/                 # medusa.ts, api.ts, auth.ts, cart.ts, razorpay.ts
+│   ├── DESIGN_SYSTEM.md
+│   └── .env.example
+├── docker-compose.yml           # Optional local PostgreSQL 16 for development
+└── package.json                 # Root orchestration scripts
+```
 
-There is no AWS in the running system. If your account still holds the old Lambda and
-DynamoDB stack, see [AWS-DECOMMISSION.md](AWS-DECOMMISSION.md).
+---
 
-## Quickstart
+## Getting Started
+
+### 1. Install Dependencies
 
 ```bash
-npm install
-cp .env.example .env   # fill in the values below
-npm run dev            # http://localhost:3000
+npm run install:all
 ```
 
-`npm run build` must exit 0; it is the only build gate in the project.
+### 2. Configure PostgreSQL & Environment Variables
 
-## Environment variables
-
-| Variable | Where it comes from | Exposed to the browser |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | yes |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same page, the publishable key | yes |
-| `SUPABASE_SERVICE_ROLE_KEY` | same page, the `service_role` key | **no** |
-| `RAZORPAY_KEY_ID` | Razorpay dashboard | no |
-| `RAZORPAY_KEY_SECRET` | Razorpay dashboard | no |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | same key id, handed to the checkout SDK | yes |
-| `NEXT_PUBLIC_API_BASE_URL` | always `/api` | yes |
-
-`SUPABASE_SERVICE_ROLE_KEY` is used in exactly one place: settling an order after its
-Razorpay signature has been verified server-side. Everything else runs through row level
-security as the signed-in user.
-
-## The admin panel
-
-`/admin` is the atelier desk. It is mobile-first: a bottom tab bar on phones, a rail on
-desktop, product cards on small screens and a table on large ones.
-
-| Route | What it does |
-|---|---|
-| `/admin/login` | Email and password sign in |
-| `/admin` | Counts, recent orders, pieces running low on stock |
-| `/admin/products` | Search and filter the collection |
-| `/admin/products/new` | Add a piece |
-| `/admin/products/[id]` | Edit photographs, copy, price, stock, visibility |
-| `/admin/orders` | Every order, with address and a fulfilment status |
-| `/admin/messages` | Contact form enquiries |
-
-Photographs upload straight from the browser to Supabase Storage. The first image is the
-cover; use the arrows to reorder and the text box under each to write alt text. Saving a
-piece revalidates the storefront, so changes appear immediately.
-
-### Giving someone admin access
-
-Access is a `role` column on `public.profiles`. There are two ways in.
-
-**Allowlist, before they sign up.** Add the email, then have them register at `/signup`
-and confirm the email. They become an admin automatically.
-
-```sql
-insert into public.admin_allowlist (email, note)
-values ('owner@aaranya.in', 'Shop owner');
-```
-
-**Promote an account that already exists.**
-
-```sql
-update public.profiles set role = 'admin' where email = 'owner@aaranya.in';
-```
-
-Run either in the Supabase dashboard under SQL Editor. To create the account without the
-signup page, use Authentication → Users → Add user and set a password there.
-
-Removing access is the reverse: `update public.profiles set role = 'customer' where email = '...'`.
-
-## Database
-
-Migrations live in [`supabase/migrations`](supabase/migrations) and are already applied to
-the project. Tables: `profiles`, `admin_allowlist`, `categories`, `products`, `orders`,
-`order_items`, `addresses`, `wishlist_items`, `contact_messages`.
-
-Row level security is on for all of them:
-
-- The catalog is world-readable while `is_active` is true, writable only by admins.
-- Customers read and write only their own orders, addresses, and wishlist.
-- Order status is admin-only, so nobody can mark their own order paid or shipped.
-- Anyone can post a contact message, only admins can read them.
-- Payment settlement is the one path that bypasses RLS, and only after the Razorpay
-  HMAC signature has been checked in `src/app/api/v1/payments/verify/route.ts`.
-
-## Deploying to Vercel
+Copy the example env files:
 
 ```bash
-vercel login
-vercel link
-vercel env add NEXT_PUBLIC_SUPABASE_URL production
-vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY production
-vercel env add SUPABASE_SERVICE_ROLE_KEY production
-vercel env add RAZORPAY_KEY_ID production
-vercel env add RAZORPAY_KEY_SECRET production
-vercel env add NEXT_PUBLIC_RAZORPAY_KEY_ID production
-vercel env add NEXT_PUBLIC_API_BASE_URL production   # value: /api
-vercel deploy --prod
+cp backend/.env.example backend/.env
+cp storefront/.env.example storefront/.env.local
 ```
 
-After the first deploy, set the Supabase redirect URLs so confirmation and password reset
-emails point at the live site: Supabase → Authentication → URL Configuration → Site URL
-`https://your-domain`, plus `https://your-domain/auth/callback` and
-`https://your-domain/reset-password` under Redirect URLs.
+Set `DATABASE_URL` in `backend/.env`:
+- **Supabase PostgreSQL**: paste your Supabase Postgres connection string and set `DATABASE_SSL=true`.
+- **Or Local Docker PostgreSQL**: run `docker compose up -d` and keep the default `postgres://postgres:postgres@localhost:5432/aaranya_medusa`.
 
-## Razorpay
+Add your Razorpay test/live keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` in `backend/.env`, and `NEXT_PUBLIC_RAZORPAY_KEY_ID` in `storefront/.env.local`).
 
-Currently in **test mode**. To go live, replace `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
-and `NEXT_PUBLIC_RAZORPAY_KEY_ID` with live keys in the Vercel project settings and
-redeploy. Amounts are stored in whole rupees and converted to paise only when talking to
-Razorpay.
+### 3. Migrate & Seed Database
 
-## Storefront pages
+```bash
+npm run db:migrate
+npm run seed
+```
 
-`/` `/shop` `/shop/[category]` `/product/[slug]` `/search` `/cart` `/checkout`
-`/order/[id]` `/wishlist` `/login` `/signup` `/forgot-password` `/reset-password`
-`/account` (+ `/orders` `/addresses` `/profile`) `/about` `/contact` `/faq`
-`/shipping-returns` `/care-guide`
+Copy the `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` printed by `npm run seed` into `storefront/.env.local`.
 
-## Cost
+Create your first Medusa Admin user:
 
-Supabase free tier and Vercel Hobby cover this at boutique volume. The free Supabase
-project pauses after a week without traffic; a live storefront keeps it awake.
+```bash
+npx --prefix backend medusa user -e admin@aaranya.in -p your-strong-password
+```
 
-## Docs
+### 4. Run Locally
 
-- [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) — brand tokens and component patterns
-- [AWS-DECOMMISSION.md](AWS-DECOMMISSION.md) — shutting down the previous backend
-- [CLAUDE.md](CLAUDE.md) — architecture notes for future work
+In two terminals:
 
-## License
+```bash
+npm run dev:backend      # Medusa API (:9000) & Admin Dashboard (:9000/app)
+npm run dev:storefront   # AARANYA Storefront (:3000)
+```
 
-Private / client project.
+---
+
+## Verification & Build Commands
+
+```bash
+npm run typecheck        # TypeScript check for both backend and storefront
+npm run build            # Production build for Medusa backend + Admin + Next.js storefront
+```

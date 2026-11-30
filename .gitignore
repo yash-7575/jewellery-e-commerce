@@ -2,6 +2,9 @@
 .env
 .env.*
 !.env.example
+**/.env
+**/.env.*
+!**/.env.example
 *.pem
 *.key
 razorpay_test_api_keys_*.csv
@@ -14,12 +17,16 @@ node_modules/
 .pnp
 .pnp.js
 
-# next.js
+# next.js & medusa build outputs
 .next/
+storefront/.next/
+backend/.medusa/
+backend/dist/
+backend/static/
+supabase/.temp/
 out/
 build/
 dist/
-backend/dist/
 tsconfig.tsbuildinfo
 *.tsbuildinfo
 
