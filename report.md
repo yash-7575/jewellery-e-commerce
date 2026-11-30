@@ -47,7 +47,7 @@ Every product includes multi-image gallery photography, selectable `sizes`, `wei
 - **Homepage (`/`)**: Editorial hero, featured collections, best-sellers with ₹499–₹1,899 pricing, Pune brand story, `@sanshubh_alankar` gallery, testimonials, and full navigation wiring.
 - **Shop & Category Pages (`/shop`, `/shop/[category]`)**: Live Medusa rendering, sidebar filters (category, finish/metal, gemstone, INR price range), sorting (newest, price low/high, popularity), and one-click **Add to bag** on every card.
 - **Product Detail (`/product/[slug]`)**: Interactive multi-image gallery, size selector, quantity stepper, working **Add to bag** (with inline confirmation & `View bag →` link), **Add to wishlist**, and related pieces.
-- **Cart (`/cart`) & Live Header Badge**: Instant same-tab state sync via `aaranya:cart-change`, quantity updates, and subtotal calculation.
+- **Cart (`/cart`) & Live Header Badge**: Instant same-tab state sync via `sanshubh:cart-change`, quantity updates, and subtotal calculation.
 - **Checkout (`/checkout`) & Order Confirmation (`/order/[id]`)**: Multi-step address → Razorpay payment → server-side HMAC verification → finalized Medusa Order.
 - **Wishlist (`/wishlist`)**: Works seamlessly for both signed-in customers (persisted in Medusa `/store/wishlist`) and guests (`localStorage` hydrated against live Medusa catalog).
 - **Customer Account (`/account`, `/login`, `/signup`, `/forgot-password`, `/reset-password`)**: Profile, saved addresses, and order history backed by Medusa Customer APIs.
@@ -64,7 +64,7 @@ Every product includes multi-image gallery photography, selectable `sizes`, `wei
 
 1. **Server-Side Pricing**: Checkout creates a Medusa Cart from variant IDs; the browser never controls order totals.
 2. **Payment Signature Verification**: Razorpay payments are verified server-side via `HMAC-SHA256` with `crypto.timingSafeEqual` inside `RazorpayPaymentProviderService.authorizePayment`.
-3. **Secure Sessions**: Customer JWTs are stored exclusively in `httpOnly`, `SameSite=Lax` cookies (`aaranya_medusa_token`), never exposed to client JavaScript.
+3. **Secure Sessions**: Customer JWTs are stored exclusively in `httpOnly`, `SameSite=Lax` cookies (`sanshubh_medusa_token`), never exposed to client JavaScript.
 4. **Secret Hygiene**: `.env`, `backend/.env`, `storefront/.env.local`, and `razorpay_*_api_keys_*.csv` are gitignored and excluded from Git history.
 5. **Least-Privilege DB Access**: Medusa connects via a dedicated `medusa_admin` PostgreSQL role rather than altering the Supabase `postgres` superuser password.
 

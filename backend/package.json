@@ -1,8 +1,8 @@
 {
-  "name": "aaranya-backend",
+  "name": "sanshubh-alankar-backend",
   "version": "2.0.0",
   "private": true,
-  "description": "AARANYA Medusa v2 commerce backend & Admin Dashboard",
+  "description": "SanShubh Alankar Medusa v2 commerce backend & Admin Dashboard",
   "scripts": {
     "build": "medusa build",
     "dev": "medusa develop",

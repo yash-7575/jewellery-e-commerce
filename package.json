@@ -1,8 +1,8 @@
 {
-  "name": "aaranya-monorepo",
+  "name": "sanshubh-alankar-monorepo",
   "version": "2.0.0",
   "private": true,
-  "description": "AARANYA fine jewellery storefront (Next.js 15) + Medusa v2 commerce backend & Admin Dashboard",
+  "description": "SanShubh Alankar One Gram Gold & Premium Imitation Jewellery storefront (Next.js 15) + Medusa v2 commerce backend & Admin Dashboard",
   "scripts": {
     "install:backend": "npm --prefix backend install",
     "install:storefront": "npm --prefix storefront install",

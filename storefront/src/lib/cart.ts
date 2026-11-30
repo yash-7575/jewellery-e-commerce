@@ -11,8 +11,8 @@ export interface CartItem {
   size?: string;
 }
 
-export const CART_STORAGE_KEY = "aaranya_cart";
-export const CART_CHANGE_EVENT = "aaranya:cart-change";
+export const CART_STORAGE_KEY = "sanshubh_cart";
+export const CART_CHANGE_EVENT = "sanshubh:cart-change";
 
 const MAX_QTY_PER_LINE = 10;
 

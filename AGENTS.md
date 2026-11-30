@@ -2,10 +2,10 @@
 
 Guidance for AI coding agents working in this repository.
 
-AARANYA is a fine jewellery e-commerce monorepo powered by **Medusa v2** (`backend/`) and a **Next.js 15 App Router** storefront (`storefront/`).
+SanShubh Alankar (`@sanshubh_alankar`, Pune, India) is a One Gram Gold & Premium Imitation Jewellery e-commerce monorepo powered by **Medusa v2** (`backend/`) and a **Next.js 15 App Router** storefront (`storefront/`).
 
 - **`backend/`**: Medusa v2 commerce server, PostgreSQL (MikroORM), built-in **Medusa Admin Dashboard** (`/app`), custom Razorpay Payment Provider, Contact & Wishlist modules, and Admin UI extensions.
-- **`storefront/`**: AARANYA's luxury storefront UI (`DESIGN_SYSTEM.md`), talking to Medusa v2 via `@medusajs/js-sdk` and `/api/v1/*` BFF route handlers.
+- **`storefront/`**: SanShubh Alankar's luxury storefront UI (`DESIGN_SYSTEM.md`), talking to Medusa v2 via `@medusajs/js-sdk` and `/api/v1/*` BFF route handlers.
 
 > Note: `backend/` (React 18 for Medusa Admin) and `storefront/` (React 19 for Next.js 15) intentionally keep isolated `node_modules` via `npm --prefix` scripts in the root `package.json` to avoid React 18/19 hoisting collisions.
 
@@ -18,7 +18,7 @@ npm run dev:storefront     # Next.js 15 storefront (:3000)
 npm run typecheck          # tsc --noEmit in both backend/ and storefront/
 npm run build              # medusa build + next build (both must exit 0)
 npm run db:migrate         # run Medusa & custom module migrations
-npm run seed               # seed India/INR region, Jaipur Atelier, categories & sample products
+npm run seed               # seed India/INR region, Pune Showroom, categories & sample products
 ```
 
 ## Architecture
@@ -36,13 +36,13 @@ npm run seed               # seed India/INR region, Jaipur Atelier, categories &
 - Admin Dashboard extensions (`src/admin/`):
   - `widgets/jewellery-details-widget.tsx` (`product.details.after`) — edits `product.metadata` (`metal`, `gemstone`, `weight_g`, `size`, `compare_at_inr`, `is_featured`).
   - `routes/contact/page.tsx` — adds **Contact Inquiries** to the Medusa Admin sidebar.
-- `src/scripts/seed.ts`: seeds India (`INR`) region, Jaipur Atelier stock location, complimentary insured shipping option, publishable API key, categories, and sample jewellery pieces.
+- `src/scripts/seed.ts`: seeds India (`INR`) region, Pune Showroom stock location, complimentary insured shipping option, publishable API key, categories, and sample One Gram Gold & Premium Imitation jewellery pieces.
 
 ### Storefront (`storefront/`)
 
 - `src/lib/medusa.ts`: `@medusajs/js-sdk` client + `medusaFetch()` helper (injects `x-publishable-api-key` and optional `Authorization: Bearer <token>`).
 - `src/lib/api.ts`: public catalog reads from Medusa Store API (`/store/products`, `/store/product-categories`), mapping Medusa products + `metadata` + `variants[0].calculated_price` to the UI `Product` shape in `src/components/types.ts`.
-- `src/lib/auth.ts`: customer auth (`signIn`, `signUp`, `signOut`, `useAuth`, `forgotPassword`, `confirmForgotPassword`) backed by `/api/v1/auth/*` BFF routes storing the Medusa JWT in the `aaranya_medusa_token` `httpOnly` cookie.
+- `src/lib/auth.ts`: customer auth (`signIn`, `signUp`, `signOut`, `useAuth`, `forgotPassword`, `confirmForgotPassword`) backed by `/api/v1/auth/*` BFF routes storing the Medusa JWT in the `sanshubh_medusa_token` `httpOnly` cookie.
 - `src/app/api/v1/*`: Next.js BFF routes proxying account (`/v1/me`, `/v1/me/addresses`), checkout/orders (`/v1/orders`, `/v1/payments/create-order`, `/v1/payments/verify`), wishlist (`/v1/wishlist`), and contact (`/v1/contact`) to Medusa v2 Store APIs.
 - Order pricing is always computed server-side by Medusa Carts — never trust client-submitted prices.
 

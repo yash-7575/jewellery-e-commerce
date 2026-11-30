@@ -81,7 +81,7 @@ sequenceDiagram
   DB-->>UI: Render product cards & gallery
 
   Customer->>UI: Click "Add to bag" (size + qty)
-  UI->>UI: Save to localStorage + emit "aaranya:cart-change" (live header badge)
+  UI->>UI: Save to localStorage ("sanshubh_cart") + emit "sanshubh:cart-change" (live header badge)
 
   Customer->>UI: Enter Pune/India shipping address on /checkout
   UI->>BFF: POST /api/v1/orders { items, shippingAddress, email }
@@ -107,13 +107,13 @@ sequenceDiagram
 
 ### 2.2 Customer Authentication & Session Architecture
 
-- **Login / Register**: `POST /api/v1/auth/login` and `POST /api/v1/auth/register` authenticate against Medusa's `/auth/customer/emailpass` and store the resulting Medusa customer JWT inside an **`httpOnly`, `SameSite=Lax` cookie** (`aaranya_medusa_token`).
-- **Protected Routes**: `storefront/src/middleware.ts` checks for `aaranya_medusa_token` on `/account/*` and redirects unauthenticated visitors to `/login?next=...`.
-- **Same-Tab Sync**: `storefront/src/lib/auth.ts` dispatches `aaranya:auth-change` so `useAuth()` updates across components immediately.
+- **Login / Register**: `POST /api/v1/auth/login` and `POST /api/v1/auth/register` authenticate against Medusa's `/auth/customer/emailpass` and store the resulting Medusa customer JWT inside an **`httpOnly`, `SameSite=Lax` cookie** (`sanshubh_medusa_token`).
+- **Protected Routes**: `storefront/src/middleware.ts` checks for `sanshubh_medusa_token` on `/account/*` and redirects unauthenticated visitors to `/login?next=...`.
+- **Same-Tab Sync**: `storefront/src/lib/auth.ts` dispatches `sanshubh:auth-change` so `useAuth()` updates across components immediately.
 
 ### 2.3 Wishlist Flow (Guest + Signed-In)
 
-- **Guests**: `useWishlist()` (`storefront/src/lib/wishlist.ts`) stores product IDs in `localStorage` (`aaranya_wishlist`) and broadcasts `aaranya:wishlist-change`. `/wishlist` hydrates saved IDs against `getAllProducts()` from Medusa.
+- **Guests**: `useWishlist()` (`storefront/src/lib/wishlist.ts`) stores product IDs in `localStorage` (`sanshubh_wishlist`) and broadcasts `sanshubh:wishlist-change`. `/wishlist` hydrates saved IDs against `getAllProducts()` from Medusa.
 - **Signed-In Customers**: `useWishlist()` also calls `POST /api/v1/wishlist` and `DELETE /api/v1/wishlist/[productId]`, which proxy to Medusa's customer-authenticated `/store/wishlist` module persisted in PostgreSQL.
 
 ### 2.4 Contact Inquiry Flow

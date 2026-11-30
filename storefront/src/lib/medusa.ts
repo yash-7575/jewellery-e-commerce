@@ -6,7 +6,7 @@ export const MEDUSA_BACKEND_URL =
 export const MEDUSA_PUBLISHABLE_KEY =
   process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || "";
 
-export const AUTH_COOKIE_NAME = "aaranya_medusa_token";
+export const AUTH_COOKIE_NAME = "sanshubh_medusa_token";
 
 export const medusa = new Medusa({
   baseUrl: MEDUSA_BACKEND_URL,

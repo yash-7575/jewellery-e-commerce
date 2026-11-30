@@ -23,7 +23,7 @@ export const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 export const PASSWORD_HINT =
   "At least 8 characters, with an uppercase letter, a lowercase letter, and a number.";
 
-const AUTH_EVENT = "aaranya:auth-change";
+const AUTH_EVENT = "sanshubh:auth-change";
 
 const notifyAuthChange = () => {
   if (typeof window !== "undefined") {

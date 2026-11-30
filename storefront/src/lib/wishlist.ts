@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-export const WISHLIST_STORAGE_KEY = "aaranya_wishlist";
-export const WISHLIST_CHANGE_EVENT = "aaranya:wishlist-change";
+export const WISHLIST_STORAGE_KEY = "sanshubh_wishlist";
+export const WISHLIST_CHANGE_EVENT = "sanshubh:wishlist-change";
 
 const isBrowser = () => typeof window !== "undefined";
 
